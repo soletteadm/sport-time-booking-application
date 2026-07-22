@@ -1,0 +1,355 @@
+# Sport Time Booking Application
+
+## Overview
+A mobile-friendly web application for booking sports time slots with user management, payment processing, administrative features, and automated booking notifications.
+
+## Language Support
+- App content language: English, Spanish, French, German, Dutch
+- Multi-language application with language selector in navigation bar
+- Language selector is visible and functional across all pages for all users
+- Selected language updates all UI text, labels, messages, and notifications accordingly
+- **Frontend language provider integration**: The entire app is wrapped in the LanguageProvider in `frontend/src/App.tsx` to ensure all components using the `useLanguage` hook are children of this provider
+- **Language context error prevention**: All routes including admin routes render correctly without "useLanguage must be used within a LanguageProvider" errors
+- **Proper language provider structure**: LanguageProvider wraps all application routes and components to provide consistent language context throughout the application
+- **Complete translation coverage**: Every visible text element across all routes (Home, Book Time, My Pages, Admin, Payment Success) uses translation keys, ensuring complete language support for all languages (English, Spanish, French, German, Dutch) with no hardcoded English text or untranslated keys remaining
+- **Enhanced translation system with external JSON files**: The `frontend/src/contexts/LanguageContext.tsx` file loads translations exclusively from separate JSON files located in `frontend/src/locales/` directory:
+  - `frontend/src/locales/en.json` for English translations
+  - `frontend/src/locales/es.json` for Spanish translations
+  - `frontend/src/locales/fr.json` for French translations
+  - `frontend/src/locales/de.json` for German translations
+  - `frontend/src/locales/nl.json` for Dutch translations
+- **Dynamic translation loading**: The LanguageContext implementation dynamically imports and loads translation data from the appropriate JSON file based on the selected language
+- **Translation file updates with user-provided keys**: All translation files (`en.json`, `es.json`, `fr.json`, `de.json`, `nl.json`) are updated to include all user-provided translation keys exactly as specified, while preserving all existing keys and translations without modification or removal
+- **Translation key preservation**: All previously existing translation keys and their translations are fully preserved and present in the updated JSON locale files
+- **New translation key additions**: All new translation keys provided by the user are added to each language file exactly as specified
+- **Comprehensive key coverage**: All help, booking, admin, navigation, and UI element keys are included in the translation files to guarantee full translation support for all required features and sections
+- **Modular translation architecture**: The JSON-based system provides better maintainability and allows for easier translation updates without modifying the main LanguageContext code
+- **Translation file structure**: Each JSON file contains a flat structure with dot-notation keys (e.g., "home.hero.title", "admin.systemSettings") mapping to their respective translated values
+- **Error handling for translation loading**: The LanguageContext implementation includes proper error handling for cases where JSON translation files cannot be loaded or parsed
+- **Fallback translation support**: If a translation key is missing from a specific language file, the system falls back to the English translation to ensure no untranslated keys are displayed
+- **Clean LanguageContext implementation**: The LanguageContext.tsx file contains no embedded translation dictionaries and relies entirely on external JSON files for translation data
+- **Application redeployment**: The app is redeployed so that all new and existing translations are live and visible throughout the UI
+- **Enhanced translation file completeness**: All translation files are updated to include every specified translation key with accurate translations, ensuring no missing keys or untranslated content across all supported languages
+- **Translation file updates with comprehensive key additions**: All translation files (`en.json`, `es.json`, `fr.json`, `de.json`, `nl.json`) are updated to include all previously listed translation keys without removing or changing any existing keys, ensuring complete translation coverage for all application features and UI elements
+- **Standard English translation file integration**: The `frontend/src/contexts/LanguageContext.tsx` file is updated to load English translations from `frontend/src/locales/en.json` using the provided translation file content
+- **Additional home page translation keys**: All translation files are updated to include the following new keys with accurate translations:
+  - `home.hero.description` - Hero section description text
+  - `home.hero.bookNow` - Book now button text
+  - `home.hero.learnMore` - Learn more button text
+  - `home.features.title` - Features section title (translated as "Why Choose Us" in English and equivalents in other languages)
+  - `home.features.easyBooking.title` - Easy booking feature title
+  - `home.features.easyBooking.description` - Easy booking feature description
+  - `home.features.securePayments.title` - Secure payments feature title
+  - `home.features.securePayments.description` - Secure payments feature description
+  - `home.features.userManagement.title` - User management feature title
+  - `home.features.userManagement.description` - User management feature description
+  - `home.features.adminTools.title` - Admin tools feature title
+  - `home.features.adminTools.description` - Admin tools feature description
+- **Missing book page translation keys addition**: All translation files (`en.json`, `es.json`, `fr.json`, `de.json`, `nl.json`) are updated to include the following missing translation keys with accurate translations:
+  - `book.title` - Book page title
+  - `book.subtitle` - Book page subtitle
+  - `book.selectField` - Select field instruction
+  - `book.chooseField` - Choose field prompt
+  - `book.loadingFields` - Loading fields message
+- **Translation key preservation and addition**: All existing translation keys and their translations are fully preserved while adding the new book page translation keys to ensure complete translation coverage
+
+## Favicon Configuration
+- **Tennis ball favicon**: App uses a tennis ball icon as the favicon
+- **Cross-browser compatibility**: Favicon appears correctly in all browsers and devices
+- **Multiple favicon formats**: Includes appropriate favicon formats (ICO, PNG) for optimal browser support
+- **Favicon integration**: Properly configured in HTML head section with correct meta tags and file references
+
+## Authentication & User Management
+- Internet Identity authentication system
+- **System reset with empty user profiles**: The backend userProfiles variable is initialized as an empty map (`userProfiles := principalMap.empty<UserProfile>()`), clearing all existing user profiles from the system
+- First user becomes system root (admin) with isroot=true after the reset
+- Subsequent users are guests by default
+- User profiles include isroot and isinstructor flags, plus optional mobile_phone field
+- **Enhanced user profile with visual customization**: User profiles include optional `thumbnail_image` field (for user image, max 70x70px) and optional `profile_color` field (for user-selected color)
+- **Admin controllers system with enhanced whitespace handling**: Backend includes `admin_controllers: [Text]` variable initialized with trimmed values `[Text.trim("atewe-etgil-mre73-twlmx-z2o2f-goui6-glmiq-qulqx-osud5-xdxsn-aqe"), Text.trim("gfd5w-iksaw-xr3aq-jij26-nwcfb-rvpze-rdxzq-sucdq-pm543-eg6jp-jqe")]` to ensure all entries are free of whitespace and hidden characters
+- **Enhanced admin controller authorization**: Backend includes an `isAdminController` function that returns `true` if **any** of the following are true:
+  1. The caller's principal ID text (after trimming whitespace and hidden characters) exactly matches one of the entries in the `admin_controllers` list (also trimmed)
+  2. The caller has the `UserRole.admin` role (by calling `access-control.isAdmin`)
+  3. The caller's user profile has `isroot` set to `true`
+- **Enhanced admin user profile update function with enhanced authorization**: Backend provides `admin_updateUserProfile(userPrincipalTex: Text, profile : UserProfile, newUserRole: UserRole)` function that:
+  - **Uses enhanced admin authorization check**: The `isAdminController` function validates authorization through multiple methods (admin_controllers list, UserRole.admin, or isroot flag)
+  - Converts userPrincipalTex to Principal and updates userProfiles with the provided profile
+  - **Directly updates the user's role in the access control state by modifying `accessControlState.userRoles` using `principalMap.put(accessControlState.userRoles, userPrincipal, newUserRole)`**
+  - **Performs atomic and secure role assignment directly in the access control state without calling external functions**
+  - Accessible to callers authorized through the enhanced isAdminController function
+  - **Backend error messages in English only**: All `Debug.trap` messages and error handling in this function return English-only error messages with no translation keys or language context
+- **Admin user profile creation function with enhanced authorization**: Backend provides `admin_createUserProfile(userPrincipalTex: Text, profile : UserProfile)` function that:
+  - **Uses enhanced admin authorization check**: The `isAdminController` function validates authorization through multiple methods (admin_controllers list, UserRole.admin, or isroot flag)
+  - Converts userPrincipalTex to Principal and inserts the new profile into userProfiles map
+  - Only creates the user profile without updating user roles in access control state
+  - Accessible to callers authorized through the enhanced isAdminController function
+  - Follows the same security and input validation as admin_updateUserProfile
+  - **Backend error messages in English only**: All `Debug.trap` messages and error handling in this function return English-only error messages with no translation keys or language context
+- **Enhanced access control role assignment function**: Backend authorization/access-control.mo module includes `setUserRole(state: AccessControlState, adminControllers: [Text], caller: Principal, userPrincipal: Principal, newRole: UserRole)` function that:
+  - Takes the access control state as the first parameter
+  - **Validates that the caller's principal ID (as Text) is in the provided adminControllers list using trimmed comparison**: `Text.trim(Principal.toText(caller))` compared against `Text.trim(controller)` for each controller in adminControllers
+  - Traps with unauthorized error if caller is not in adminControllers
+  - Updates a user's role in the userRoles map within the provided access control state
+  - Replaces the old assignRole function for admin controller role assignment
+  - Integrates with admin_updateUserProfile function to ensure role updates are synchronized
+- **User activity status management**:
+  - Users can be set as inactive (active: false in UserProfile)
+  - Inactive users have restricted access to booking functionality
+  - User activity status is managed by admin users
+- All user profiles are visible and editable by admin
+- Authentication state must be properly detected in booking dialog to allow authenticated users to create bookings
+- Booking flow must correctly check user authentication status and prevent "Please log in to make a booking" errors for logged-in users
+- **Streamlined login flow without profile setup dialog**:
+  - Upon user login, users proceed directly to the application without any profile setup dialog
+  - No profile setup dialog is shown regardless of whether the user is new or existing
+  - Users can access all application features immediately after authentication
+  - Profile information can be completed later through the "My Pages" section
+- **Profile setup dialog submit button behavior**:
+  - Submit button is disabled while waiting for backend response during profile creation
+  - Button remains disabled until backend responds with either success or error
+  - Users cannot submit multiple times or interact with the button during profile creation process
+  - Button is re-enabled only after backend response is received and processed
+- Any non-anonymous caller can create bookings without additional authorization checks
+- Frontend booking creation must not include role-based restrictions that prevent regular authenticated users from creating bookings
+- All logged-in users (except anonymous) can access booking dialog and create bookings regardless of admin status or user role flags
+- Frontend must not implement any client-side checks or conditions that restrict booking creation based on user roles, admin status, or any other user profile flags
+- Booking dialog and booking creation logic must be accessible to all authenticated users without any role-based UI disabling or conditional restrictions
+- Remove all frontend validation that requires specific user roles or admin status for booking creation functionality
+- Frontend booking creation flow must be completely unrestricted for all authenticated users
+- No client-side authorization barriers or role-based conditions should prevent any logged-in user from accessing booking functionality
+- Booking interface must be fully functional for all authenticated users regardless of their profile flags or role status
+- Frontend must eliminate any remaining checks that could block non-admin users from creating bookings
+- Booking dialog must be fully accessible and functional for every authenticated user without exception
+- **Inactive user booking restrictions**:
+  - Backend validates user activity status before allowing booking creation
+  - Inactive users (active: false) cannot create new bookings
+  - Backend createBooking function checks caller's UserProfile.active status and prevents booking creation for inactive users
+  - Frontend prevents inactive users from accessing booking functionality with clear messaging
+- **Profile completion validation for booking**:
+  - Book Time dialog validates that logged-in users have complete profile information (name, email, and mobile_phone)
+  - If user profile is incomplete or missing required fields, the "Book time" button is disabled
+  - Warning message appears explaining the profile requirement
+  - "Go to My Pages" button is provided to navigate users to complete their profile
+  - Validation only applies to authenticated users attempting to create bookings
+  - Users with complete profiles can proceed with booking creation normally
+- **Enhanced Book Time Slot dialog text for incomplete profiles**:
+  - When a user is logged in but their profile is missing an email, the main dialog text displays "Complete your profile…" (with full language support) instead of "Ready to book"
+  - This message is shown in place of the usual booking prompt for users with incomplete email information
+  - The "Book time" button remains disabled until the profile is complete
+  - Translation keys support all languages for the "Complete your profile…" message
+
+## Navigation
+- Navbar adapts based on authentication state:
+  - Not logged in: Home, Book Time, Language Selector, Login
+  - Logged in: Add "My Pages", Language Selector
+  - Admin/root: Add "Admin" section, Language Selector
+  - **Language selector in navigation bar**: Visible and functional language selector allowing users to choose between supported languages
+  - **Language selector accessibility**: Available to all users (authenticated and anonymous) across all pages
+  - **Inactive user navigation restrictions**:
+    - "Book Time" navigation link is hidden for inactive users
+    - Inactive users see Home, My Pages, Language Selector, and Logout (plus Admin if applicable)
+- Mobile hamburger menu (navigation drawer) features enhanced spacing:
+  - Extra padding and spacing around navigation buttons for improved touch area
+  - Better visual clarity and user-friendly mobile experience
+  - Desktop navigation layout and button spacing remain unchanged
+- **Mobile view spacing optimization**:
+  - In mobile view (excluding the hamburger menu), all main menu components with `px-4` class are changed to `px-1`
+  - In mobile view (excluding the hamburger menu), all main menu components with `px-6` class are changed to `px-2`
+  - These spacing adjustments improve layout on small screens while maintaining desktop navigation unchanged
+  - Hamburger menu navigation drawer spacing remains unchanged with enhanced padding for touch area
+- **Global unpaid bookings notification for non-admin users**:
+  - For all non-admin users, if they have any future unpaid bookings, display a visible label with text "You have unpaid bookings" on all pages
+  - Label is clickable and navigates the user to "My Pages" when clicked
+  - Label appears consistently across all pages for users with future unpaid bookings
+  - Label is not displayed for admin users or users without future unpaid bookings
+- **Contact info warning system**:
+  - Warning triangle icon appears near the welcome area for authenticated users
+  - **Triangle icon is always visible for authenticated users who lack a profile or are missing required contact info (email or mobile_phone)**
+  - Triangle icon disappears once contact info is complete and backend confirms the profile data
+  - Clicking the triangle icon navigates the user to "My Pages"
+
+## Footer
+- Footer displays contact information prominently:
+  - Residencial La Sella
+  - Calle Marina Baixa, 9 (03750) Pedreguer, Alicante
+  - T. (+34) 627 608 563
+  - contacta@lasellatennis.com
+- Contact information is styled clearly and accessibly for all users on both desktop and mobile
+- Footer is present across all pages of the application
+
+## Core Features
+
+### Time Slot Booking
+- Week-by-week navigation with responsive layout:
+  - Desktop/tablet: Grid layout for time slots
+  - Mobile: Stacked accordion layout grouped by weekday
+- **Mobile-responsive week navigation controls**:
+  - **Mobile devices (screen width less than 500px)**: "Previous" and "Next" buttons display only back and forward icons (using Font Awesome or similar icon library), hiding text labels
+  - **Desktop**: Retain full text and icon layout as before
+  - This responsive behavior applies to both "Book Time" page and Admin "Schedule Management" view
+- **Mobile accordion features with enhanced weekday display control**:
+  - Each accordion header shows weekday and number of available slots for that day
+  - **"Show all" toggle functionality**:
+    - Toggle button labeled "show all" positioned to the right of "Select Time Slot" text
+    - Toggle state is saved in localStorage (no backend storage required)
+    - **When toggle is unchecked (default behavior)**: Only weekdays with available slots are displayed in the accordion
+    - **When toggle is checked**: All weekdays (Monday–Sunday) are always displayed as accordion headers, even if there are no time slots, bookings, or available slots for that day
+    - **For days with no time slots when toggle is checked**: Header shows weekday name and "(0) available" as the count, and the accordion body is empty
+    - **For days with time slots when toggle is checked**: Header shows weekday name and count of available slots, accordion body contains the time slots regardless of availability or booking status
+    - Accordion headers continue to show weekday name and count of available slots as currently implemented
+  - Accordions are expanded by default if there are available time slots for that day
+  - Accordions are collapsed by default if no available time slots for that day
+- **Playing field booking time range restrictions**:
+  - Time slots are filtered based on each playing field's `earliest_possible_booking_start_time` and `latest_possible_booking_start_time` settings
+  - Only time slots that start within the allowed time range for the selected playing field are displayed as bookable
+  - Time slots outside the allowed range are hidden or disabled in the booking interface
+  - Backend validates booking time ranges against playing field restrictions before allowing booking creation
+- **Playing field time range display**:
+  - Both admin "Schedule Management" and user "Book Time" views display the selected playing field's booking time range prominently
+  - Time range information shows the earliest and latest possible booking start times for the selected playing field
+  - Display format clearly indicates the allowed booking hours (e.g., "Booking hours: 06:00 - 22:00")
+  - Information is positioned prominently near the playing field selection or time slot grid for easy visibility
+  - Administrators can easily see the time constraints when managing schedules
+  - Users can clearly understand the booking time limitations when viewing or creating bookings
+- **Dynamic time slot grid generation based on playing field time ranges**:
+  - Time slot grids are dynamically generated based on each playing field's `earliest_possible_booking_start_time` and `latest_possible_booking_start_time` settings
+  - Grid cells for each day start at the playing field's earliest booking time and end at the latest booking time
+  - Time string values (e.g., "05:00", "23:00") are converted to appropriate time format for grid generation
+  - Correct number of cells per day is calculated dynamically based on the configured time range
+  - Grid accurately reflects the allowed booking range for each selected playing field
+  - No hardcoded start/end times are used in time slot grid generation
+  - Grid generation logic applies to both admin "Schedule Management" and user "Book Time" views
+- **Fixed week start calculation for time slot filtering**:
+  - Time slot filtering logic uses correct week start timestamp calculation that always sets the week start to Monday at 00:00 (midnight) for the selected week
+  - Week start calculation is independent of current time and ensures all time slots for Monday (and the entire week) are included and displayed correctly
+  - Utility functions calculate the correct week start (Monday 00:00) in local time for consistent time slot filtering
+  - **This fix is applied consistently in both admin "Schedule Management" and user "Book Time" views**
+  - All debug logging remains in place for troubleshooting time slot display issues
+  - Time slot filtering ensures Monday slots are always visible regardless of when the week is viewed or the current time
+- Time slots display booking state and availability with comprehensive color-coding and interaction system:
+  - **Available slots (time not passed, TimeSlot.available is true, and within playing field time range)**: Green color, clickable to create booking
+  - **Unavailable slots (TimeSlot.available is false)**: Red color for admin view, read-only
+  - **Past time slots (time has passed)**: Gray color, read-only, no actions available
+  - **Out of range slots (outside playing field booking time range)**: Hidden or disabled, not available for booking
+  - **Booked slots (TimeSlot.booking_id is not null) with color-coding based on user role**:
+    - **For admins**: Blue color, show booking details and allow full administrative actions (change booking state, mark as paid, delete booking)
+    - **For booking owners**: Dark green color, show detailed booking info pop-up when clicking their own booked slots
+    - **For other users**: Dark red color, show "Booked by other" and disable all actions
+  - **Consistent color and action logic**: The same visual styling and interaction rules apply in both admin "Schedule Management" view and user "Book Time" view
+- **Enhanced training booking visual indicators**:
+  - **Training booking instructor color indicator**: When a cell is booked as a training, display a 20px circle near the left side of the cell using the instructor's `profile_color` from their user profile
+  - **Color indicator positioning**: The circle is positioned on the left side of the booked cell without interfering with the cell's text or other visual elements
+  - **Instructor identification**: The system identifies the instructor from the booking's participants array by checking which participant has `isinstructor` set to true in their user profile
+  - **Color fallback**: If the instructor doesn't have a `profile_color` set, use a default color or hide the indicator
+  - **Visual consistency**: The color indicator appears consistently across both admin "Schedule Management" and user "Book Time" views
+- **Enhanced booking grid display with booker name and cancellation status**:
+  - **Booker name display**: Each booked cell displays the booker's name (from the booking's user profile) prominently within the cell
+  - **Cancelled booking visual indicator**: If the booking state is #cancelled, the booker's name is displayed with a strikethrough (crossed out) style
+  - **Name display consistency**: Booker names are shown in both admin "Schedule Management" and user "Book Time" views
+  - **Responsive design**: Name display adapts appropriately for both desktop and mobile views
+  - **Admin-specific booker name display in Book Time**: When a logged-in user is an admin viewing the Book Time page, booker names are displayed on each booked time slot cell for all bookings, not just their own
+- **Enhanced booking details dialog for non-admin users**:
+  - When non-admin users click on their own booked slots (dark green color), a "Booking Details" dialog opens
+  - Dialog displays all relevant booking information including payment status and sport type
+  - **Sport type display**: Booking sport type is displayed in a user-friendly, language-supported format using translation keys
+  - **Pickleball booking display**: If the booking was made as pickleball, display this information using the `bookingDetails.pickleballBooking` translation key
+  - **Clear pickleball indicator**: If the booking's `is_pickleball` field is true, display a clear pickleball indicator using the `bookingDetails.pickleballIndicator` translation key, making it easily visible that this is a pickleball booking
+  - **"Pay now" button functionality with booking state restrictions**:
+    - Button appears to the right of the "Payment status" field
+    - Button is visible only if the booking is unpaid (status_pay is #unpaid) and belongs to the current user
+    - **Button is hidden when booking state is #cancelled**
+    - **Button is only visible when booking state is #confirmed**
+    - Clicking "Pay now" initiates the Stripe payment flow for that specific booking
+    - Upon successful payment completion, the booking's status_pay is updated to #cardpaid
+    - Button integrates with existing Stripe checkout process using the booking's ID
+- **Enhanced booking details dialog for admin users**:
+  - When admin users click on booked slots (blue color), a "Booking Details" dialog opens with full administrative capabilities
+  - Dialog displays all relevant booking information including sport type
+  - **Sport type display**: Booking sport type is displayed in a user-friendly, language-supported format using translation keys
+  - **Pickleball booking display**: If the booking was made as pickleball, display this information using the `bookingDetails.pickleballBooking` translation key
+  - **Clear pickleball indicator**: If the booking's `is_pickleball` field is true, display a clear pickleball indicator using the `bookingDetails.pickleballIndicator` translation key, making it easily visible that this is a pickleball booking
+  - **Enhanced participants section with instructor thumbnail display**:
+    - When an admin clicks a booked training cell and the "Booking Details" dialog appears, show the instructor's thumbnail image (max width and height 70px) in the participants section
+    - **Instructor identification**: The system identifies the instructor from the booking's participants array by checking which participant has `isinstructor` set to true in their user profile
+    - **Thumbnail display**: The instructor's thumbnail image from their `thumbnail_image` field is displayed with maximum dimensions of 70px width and height
+    - **Fallback handling**: If the instructor doesn't have a thumbnail image, display a placeholder or default instructor icon
+    - **Training-specific display**: The thumbnail is only shown for training bookings where an instructor is present in the participants
+  - **Inline booking state management**:
+    - Booking state is displayed as a dropdown menu instead of read-only text
+    - Dropdown shows all available booking states with current state pre-selected
+    - Admin can change the booking state directly in the dropdown and save immediately
+    - State changes are saved to backend with immediate user feedback (toast notification or quick info message)
+  - **Enhanced action buttons with booking state restrictions**:
+    - "Mark as Paid" button remains available for payment status updates
+    - **"Mark as Paid" button is hidden when booking state is #cancelled**
+    - **"Mark as Paid" button is only visible when booking state is #confirmed**
+    - **"Delete Booking" button added next to "Mark as Paid" button using `bookingDetails.deleteBooking` translation key**
+    - Delete button triggers a confirmation dialog warning about permanent deletion
+    - Confirmation dialog allows admin to proceed with deletion or cancel the action
+    - Successful deletion removes the booking and updates the time slot availability
+  - **User feedback system**:
+    - Quick confirmation messages or toast notifications for successful state changes
+    - Success feedback for booking deletion completion
+    - Error handling with appropriate user feedback for failed operations
+- Time slots include optional booking_id field that references Booking.id when booked
+- Time slots include added_match_discount, added_training_discount, and added_fee fields of type Money
+- Users can create bookings for available slots
+- **Book Time Slot dialog game type selection**:
+  - Game Type dropdown displays only "Training" and "Match" options
+  - "Other" option is hidden or removed from the dropdown for all users
+  - Users can only select "Training" or "Match" when booking a time slot
+  - This restriction applies to all users regardless of their role or admin status
+- **Enhanced trainer selection and participant management**:
+  - When user selects "Training" as the game type, the booking dialog displays a list of available instructors for selection
+  - When a trainer (instructor) is selected in the booking dialog, their principal is automatically added to the participants array in the booking object
+  - Frontend booking dialog includes the selected trainer in the participants array before sending the booking data to the backend
+  - Backend booking creation logic also ensures that when game type is "Training" and a trainer is specified, the trainer's principal is included in the participants array
+  - The trainer's principal is only added if not already present in the participants array to prevent duplicates
+  - This automatic trainer inclusion applies to both frontend preparation and backend validation for data consistency
+- **Enhanced pickleball booking support**:
+  - **Pickleball checkbox in booking dialog**: When the selected playing field has `supports_pickleball = true`, display a checkbox labeled "Book as Pickleball" using the `booking.bookAsPickleball` translation key
+  - **Pickleball booking data storage**: When the pickleball checkbox is checked, save this value in the booking data structure
+  - **Backend pickleball support**: Backend booking data structure includes a boolean field to track pickleball bookings
+  - **Pickleball display in booking details**: Display pickleball booking information in all booking details dialogs using the `bookingDetails.pickleballBooking` translation key
+  - **Full language support**: All pickleball-related UI elements use translation keys for complete multilingual support
+- Booking dialog includes text field for users to write a message about their booking
+- Booking message is saved with the booking data
+- Booking dialog must properly validate user authentication state before allowing booking creation
+- Authenticated users must be able to proceed with booking without authentication errors
+- Booking state management with defined variants
+- Support for game kinds: training and match (other option removed from UI)
+- Frontend booking creation flow must be accessible to all authenticated users without client-side role restrictions
+- No frontend checks should prevent regular logged-in users from accessing booking functionality
+- Booking creation interface must not be disabled or restricted based on user role flags or admin status
+- All authenticated (non-anonymous) users can successfully create bookings through the booking dialog
+- Frontend must ensure booking creation works for all logged-in users regardless of their role or admin status
+- Remove any remaining frontend authorization checks that could prevent non-admin users from creating bookings
+- Booking dialog must be fully accessible and functional for every authenticated user without exception
+- **Inactive user booking prevention**:
+  - Inactive users cannot access the booking page or booking dialog
+  - If inactive users attempt to access booking functionality, display clear message
+  - Frontend prevents inactive users from creating bookings with appropriate user feedback
+- **Profile completion validation for booking**:
+  - Book Time dialog validates that logged-in users have complete profile information (name, email, and mobile_phone)
+  - If user profile is incomplete or missing required fields, the "Book time" button is disabled
+  - Warning message appears explaining the profile requirement
+  - "Go to My Pages" button is provided to navigate users to complete their profile
+  - Validation only applies to authenticated users attempting to create bookings
+  - Users with complete profiles can proceed with booking creation normally
+- **Enhanced Book Time Slot dialog text for incomplete profiles**:
+  - When a user is logged in but their profile is missing an email, the main dialog text displays "Complete your profile…" (with full language support) instead of "Ready to book"
+  - This message is shown in place of the usual booking prompt for users with incomplete email information
+  - The "Book time" button remains disabled until the profile is complete
+  - Translation keys support all languages for the "Complete your profile…" message
+- **Enhanced booking creation error handling with truncated display**:
+  - When booking creation fails, the error message from the backend is displayed prominently in the center of the booking dialog window
+  - **Error dialog title uses translation key `booking.errorTitle` for full language support**
+  - **Error message content is fully translatable in all supported languages**
+  - **Truncated error message display**: Only the first 35 characters of the error message are displayed followed by '...' for better UI presentation
+  - **Full error message accessibility**: The complete error message remains accessible (e.g., via tooltip or on click) if needed
+  - **Profile update navigation**: If the backend error message contains the words "user" and "profile", display an "Update profile" button using translation key `booking.updateProfile` (with full language support) that navigates the user to "My Pages" / Profile
+  - Error message remains visible until manually closed by the user with a close button
+  - Error display system provides clear feedback without disrupting the booking dialog's functionality
+- **Admin booking on behalf of users**:
+  - When an admin clicks a cell to book time, the Book Time dialog includes a user search field
+  - **User search functionality**: Admin can search users by partial name, email, or phone number using the `booking.searchUser` translation key for the field label

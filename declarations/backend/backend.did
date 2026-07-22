@@ -1,0 +1,242 @@
+type http_request_result = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type http_header = 
+ record {
+   name: text;
+   value: text;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = 
+ record {
+   active: bool;
+   created: int;
+   email: text;
+   id: text;
+   isinstructor: bool;
+   isroot: bool;
+   mobile_phone: opt text;
+   name: text;
+   updated: int;
+ };
+type UserApprovalInfo = 
+ record {
+   "principal": principal;
+   status: ApprovalStatus;
+ };
+type TransformationOutput = 
+ record {
+   body: blob;
+   headers: vec http_header;
+   status: nat;
+ };
+type TransformationInput = 
+ record {
+   context: blob;
+   response: http_request_result;
+ };
+type TimeSlotRange = 
+ record {
+   end: int;
+   start: int;
+ };
+type TimeSlot = 
+ record {
+   added_fee: Money;
+   added_match_discount: Money;
+   added_training_discount: Money;
+   available: bool;
+   booking_id: opt text;
+   created: int;
+   field: text;
+   id: text;
+   range: TimeSlotRange;
+   updated: int;
+ };
+type SysRoot = 
+ record {
+   created: int;
+   id: text;
+   isroot: bool;
+   name: text;
+   updated: int;
+ };
+type StripeSessionStatus = 
+ variant {
+   completed: record {
+                response: text;
+                userPrincipal: opt text;
+              };
+   failed: record {error: text;};
+ };
+type StripeConfiguration = 
+ record {
+   allowedCountries: vec text;
+   secretKey: text;
+ };
+type SportKind = 
+ variant {
+   badminton;
+   other: text;
+   padel;
+   squash;
+   tableTennis;
+   tennis;
+ };
+type ShoppingItem = 
+ record {
+   currency: text;
+   priceInCents: nat;
+   productDescription: text;
+   productName: text;
+   quantity: nat;
+ };
+type PlayingField = 
+ record {
+   available: bool;
+   created: int;
+   default_match_price: Money;
+   default_training_price: Money;
+   earliest_possible_booking_start_time: text;
+   id: text;
+   image: opt text;
+   latest_possible_booking_start_time: text;
+   location: text;
+   name: text;
+   sport: SportKind;
+   updated: int;
+ };
+type PaymentStatus = 
+ variant {
+   cardpaid;
+   paid;
+   refunded;
+   unpaid;
+ };
+type Money = 
+ record {
+   amount: float64;
+   currency: text;
+ };
+type GameKind = 
+ variant {
+   match;
+   other: text;
+   training;
+ };
+type FileReference = 
+ record {
+   hash: text;
+   path: text;
+ };
+type BrevoSettings = 
+ record {
+   api_endpoint: text;
+   api_key_header: text;
+   api_key_value: text;
+   booking_email: opt text;
+   enable_email_booking_changed: bool;
+   enable_email_booking_creation: bool;
+   enable_sms_booking_changed: bool;
+   enable_sms_booking_creation: bool;
+   enable_whatsapp_notifications: opt bool;
+   hostname: text;
+   template_id: text;
+   whatsapp_phone_number: opt text;
+ };
+type BookingState = 
+ variant {
+   cancelled;
+   completed;
+   confirmed;
+   pending;
+ };
+type Booking = 
+ record {
+   created: int;
+   field: text;
+   game: GameKind;
+   id: text;
+   message: text;
+   participants: vec principal;
+   price: Money;
+   sport: SportKind;
+   state: BookingState;
+   status_pay: PaymentStatus;
+   time: TimeSlotRange;
+   updated: int;
+   updatedBy: principal;
+   user: text;
+ };
+type ApprovalStatus = 
+ variant {
+   approved;
+   pending;
+   rejected;
+ };
+service : {
+  admin_createUserProfile: (userPrincipalTex: text, profile: UserProfile) ->
+   ();
+  admin_updateUserProfile: (userPrincipalTex: text, profile: UserProfile,
+   newUserRole: UserRole) -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  createBooking: (timeslotId: text, booking: Booking) -> ();
+  createCheckoutSession: (items: vec ShoppingItem, successUrl: text,
+   cancelUrl: text) -> (text);
+  createPlayingField: (field: PlayingField) -> ();
+  createSysRoot: (sysRoot: SysRoot) -> ();
+  createTimeSlot: (slot: TimeSlot) -> ();
+  deleteBooking: (bookingId: text) -> ();
+  deleteTimeSlot: (timeSlotId: text) -> ();
+  deleteUserProfile: (user: principal) -> ();
+  dropFileReference: (path: text) -> ();
+  getAllUserProfiles: () -> (vec UserProfile) query;
+  getAvailablePlayingFields: () -> (vec PlayingField) query;
+  getAvailableTimeSlots: (fieldId: text, startTime: int, endTime: int) ->
+   (vec TimeSlot) query;
+  getBookings: () -> (vec Booking) query;
+  getBookingsByField: (fieldId: text) -> (vec Booking) query;
+  getBookingsByPaymentStatus: (status: PaymentStatus) -> (vec Booking) query;
+  getBookingsByState: (state: BookingState) -> (vec Booking) query;
+  getBookingsByUser: (userId: text) -> (vec Booking) query;
+  getBrevoSettings: () -> (opt BrevoSettings) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getCurrentTime: () -> (int) query;
+  getFileReference: (path: text) -> (FileReference) query;
+  getPlayingFields: () -> (vec PlayingField) query;
+  getPlayingFieldsBySport: (sport: SportKind) -> (vec PlayingField) query;
+  getStripeSessionStatus: (sessionId: text) -> (StripeSessionStatus);
+  getSysRoots: () -> (vec SysRoot) query;
+  getTimeSlots: () -> (vec TimeSlot) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  initializeAccessControl: () -> ();
+  isCallerAdmin: () -> (bool) query;
+  isCallerApproved: () -> (bool) query;
+  isStripeConfigured: () -> (bool) query;
+  listApprovals: () -> (vec UserApprovalInfo) query;
+  listFileReferences: () -> (vec FileReference) query;
+  registerFileReference: (path: text, hash: text) -> ();
+  requestApproval: () -> ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  setApproval: (user: principal, status: ApprovalStatus) -> ();
+  setBrevoSettings: (settings: BrevoSettings) -> ();
+  setStripeConfiguration: (config: StripeConfiguration) -> ();
+  transform: (input: TransformationInput) -> (TransformationOutput) query;
+  updateBooking: (booking: Booking) -> ();
+  updateBookingPaymentStatus: (bookingId: text, newStatus: PaymentStatus) ->
+   ();
+  updateBookingState: (bookingId: text, newState: BookingState) -> ();
+  updatePlayingField: (field: PlayingField) -> ();
+  updateSysRoot: (sysRoot: SysRoot) -> ();
+  updateTimeSlot: (slot: TimeSlot) -> ();
+  updateUserProfile: (user: principal, profile: UserProfile) -> ();
+}

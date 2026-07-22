@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --radius: 0.625rem;
+        --background: 0.98 0.02 106;
+        --foreground: 0.15 0.02 106;
+        --card: 1 0 0;
+        --card-foreground: 0.15 0.02 106;
+        --popover: 1 0 0;
+        --popover-foreground: 0.15 0.02 106;
+        --primary: 0.55 0.18 142;
+        --primary-foreground: 0.98 0.02 106;
+        --secondary: 0.94 0.03 106;
+        --secondary-foreground: 0.15 0.02 106;
+        --muted: 0.94 0.03 106;
+        --muted-foreground: 0.45 0.02 106;
+        --accent: 0.92 0.05 106;
+        --accent-foreground: 0.15 0.02 106;
+        --destructive: 0.65 0.25 25;
+        --destructive-foreground: 0.98 0.02 106;
+        --border: 0.88 0.05 106;
+        --input: 0.88 0.05 106;
+        --ring: 0.55 0.18 142;
+        --chart-1: 0.65 0.22 142;
+        --chart-2: 0.7 0.15 180;
+        --chart-3: 0.6 0.12 220;
+        --chart-4: 0.75 0.2 85;
+        --chart-5: 0.8 0.18 45;
+        --sidebar: 0.98 0.02 106;
+        --sidebar-foreground: 0.15 0.02 106;
+        --sidebar-primary: 0.55 0.18 142;
+        --sidebar-primary-foreground: 0.98 0.02 106;
+        --sidebar-accent: 0.94 0.03 106;
+        --sidebar-accent-foreground: 0.15 0.02 106;
+        --sidebar-border: 0.88 0.05 106;
+        --sidebar-ring: 0.55 0.18 142;
+        
+        /* Booking state colors */
+        --booking-pending: 0.85 0.15 60;
+        --booking-confirmed: 0.7 0.18 220;
+        --booking-completed: 0.75 0.2 150;
+        --booking-cancelled: 0.6 0.05 0;
+        --booking-other: 0.4 0.3 15;
+    }
+
+    .dark {
+        --background: 0.12 0.02 106;
+        --foreground: 0.95 0.02 106;
+        --card: 0.18 0.02 106;
+        --card-foreground: 0.95 0.02 106;
+        --popover: 0.22 0.02 106;
+        --popover-foreground: 0.95 0.02 106;
+        --primary: 0.75 0.15 142;
+        --primary-foreground: 0.12 0.02 106;
+        --secondary: 0.25 0.02 106;
+        --secondary-foreground: 0.95 0.02 106;
+        --muted: 0.25 0.02 106;
+        --muted-foreground: 0.65 0.02 106;
+        --accent: 0.35 0.02 106;
+        --accent-foreground: 0.95 0.02 106;
+        --destructive: 0.7 0.22 25;
+        --destructive-foreground: 0.12 0.02 106;
+        --border: 0.3 0.02 106;
+        --input: 0.3 0.02 106;
+        --ring: 0.75 0.15 142;
+        --chart-1: 0.6 0.25 260;
+        --chart-2: 0.75 0.18 160;
+        --chart-3: 0.8 0.2 70;
+        --chart-4: 0.65 0.28 300;
+        --chart-5: 0.7 0.25 15;
+        --sidebar: 0.18 0.02 106;
+        --sidebar-foreground: 0.95 0.02 106;
+        --sidebar-primary: 0.6 0.25 260;
+        --sidebar-primary-foreground: 0.95 0.02 106;
+        --sidebar-accent: 0.25 0.02 106;
+        --sidebar-accent-foreground: 0.95 0.02 106;
+        --sidebar-border: 0.3 0.02 106;
+        --sidebar-ring: 0.45 0.02 106;
+        
+        /* Booking state colors - dark mode */
+        --booking-pending: 0.75 0.12 60;
+        --booking-confirmed: 0.65 0.15 220;
+        --booking-completed: 0.7 0.18 150;
+        --booking-cancelled: 0.5 0.03 0;
+        --booking-other: 0.3 0.25 15;
+    }
+
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+}
+
+/* Custom styles for sports booking */
+.booking-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.time-slot-button {
+    transition: all 0.2s ease-in-out;
+}
+
+.time-slot-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.sport-card {
+    transition: all 0.3s ease-in-out;
+}
+
+.sport-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Booking state specific styles */
+.booking-pending {
+    background-color: oklch(var(--booking-pending) / 0.1);
+    border-color: oklch(var(--booking-pending) / 0.3);
+    color: oklch(var(--booking-pending) / 0.8);
+}
+
+.booking-confirmed {
+    background-color: oklch(var(--booking-confirmed) / 0.1);
+    border-color: oklch(var(--booking-confirmed) / 0.3);
+    color: oklch(var(--booking-confirmed) / 0.8);
+}
+
+.booking-completed {
+    background-color: oklch(var(--booking-completed) / 0.1);
+    border-color: oklch(var(--booking-completed) / 0.3);
+    color: oklch(var(--booking-completed) / 0.8);
+}
+
+.booking-cancelled {
+    background-color: oklch(var(--booking-cancelled) / 0.1);
+    border-color: oklch(var(--booking-cancelled) / 0.3);
+    color: oklch(var(--booking-cancelled) / 0.8);
+}
+
+.booking-other {
+    background-color: oklch(var(--booking-other));
+    border-color: oklch(var(--booking-other) / 0.9);
+    color: oklch(0.95 0.02 106);
+}
+
+/* Loading animations */
+@keyframes pulse-slow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.loading-pulse {
+    animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Custom scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: oklch(var(--muted));
+    border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: oklch(var(--muted-foreground) / 0.3);
+    border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: oklch(var(--muted-foreground) / 0.5);
+}
